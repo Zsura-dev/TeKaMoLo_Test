@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TeKaMoLo Test – Aufgabe 1</title>
+
+  <style>
+    :root{
+      --bg:#f6f8fc;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --brand:#2563eb;
+      --good:#16a34a;
+      --bad:#ef4444;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1100px;margin:auto;padding:22px}
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .brand{
+      background:white;
+      padding:12px 18px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      font-size:14px;
+    }
+
+    .homeBtn{
+      width:46px;height:46px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:white;
+      cursor:pointer;
+      font-size:20px;
+    }
+
+    .view{display:none}
+    .view.active{display:block}
+
+    .card{
+      background:white;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      padding:20px;
+      cursor:pointer;
+      max-width:600px;
+    }
+
+    .taskCard{
+      background:white;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    button{
+      padding:10px 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:white;
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    button.primary{border-color:var(--brand)}
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:16px;
+    }
+
+    th, td{
+      border-bottom:1px solid var(--line);
+      padding:10px;
+      text-align:left;
+    }
+
+    select{
+      width:100%;
+      padding:8px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      font-weight:600;
+    }
+
+    .mark{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      display:inline-block;
+    }
+
+    .good{background:#dcfce7;color:var(--good)}
+    .bad{background:#fee2e2;color:var(--bad)}
+
+    .status{
+      margin-top::10px;
+      font-weight:600;
+    }
+
+    @media(max-width:700px){
+      table,thead,tbody,tr,td,th{font-size:14px}
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <b>TeKaMoLo Test</b><br>
+    <span>Temporal – Kausal – Modal – Lokal</span>
+  </div>
+  <button class="homeBtn" id="homeBtn">🏠</button>
+</header>
+
+<!-- START -->
+<section id="startView" class="view active">
+  <div class="card" id="openTask">
+    <h2>Aufgabe 1</h2>
+    <p>Sortiere die Angaben nach Temporal, Kausal, Modal oder Lokal.</p>
+  </div>
+</section>
+
+<!-- TASK -->
+<section id="taskView" class="view">
+  <div class="taskCard">
+
+    <h2>Aufgabe 1. Sortiere die Angaben in die Tabelle.</h2>
+
+    <div style="margin:12px 0">
+      <button class="primary" onclick="check()">Antworten prüfen</button>
+      <button onclick="resetAll()">Zurücksetzen</button>
+      <button onclick="toggleSolutions()">Lösungen anzeigen</button>
+    </div>
+
+    <div class="status" id="score">—</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Angabe</th>
+          <th>Kategorie</th>
+          <th>Kontrolle</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+  </div>
+</section>
+
+</div>
+
+<script>
+const data = [
+ ["in der Bibliothek","lokal"],
+ ["wegen des schönen Wetters","kausal"],
+ ["im Sommer","temporal"],
+ ["in Ruhe","modal"],
+ ["aus London","lokal"],
+ ["sofort","temporal"],
+ ["aus Liebe","kausal"],
+ ["mit Liebe","modal"],
+ ["trotz des Regens","kausal"],
+ ["gerne","modal"],
+ ["mit dem Auto","modal"],
+ ["zwei Stunden lang","temporal"],
+ ["während der Arbeitszeit","temporal"],
+ ["wegen seiner Verletzung","kausal"],
+ ["vor Freude","kausal"],
+ ["diese Woche","temporal"],
+ ["nach Australien","lokal"],
+ ["mit viel Freude","modal"],
+ ["ohne Grund","kausal"],
+ ["in großer Eile","modal"]
+];
+
+const cats = ["temporal","kausal","modal","lokal"];
+const tbody = document.getElementById("rows");
+
+data.forEach((d,i)=>{
+  const tr=document.createElement("tr");
+  tr.innerHTML=`
+    <td><b>${d[0]}</b></td>
+    <td>
+      <select id="s${i}">
+        <option value="">– wählen –</option>
+        ${cats.map(c=>`<option>${c}</option>`).join("")}
+      </select>
+    </td>
+    <td><span id="m${i}">—</span></td>
+  `;
+  tbody.appendChild(tr);
+});
+
+function check(){
+  let correct=0;
+  data.forEach((d,i)=>{
+    const sel=document.getElementById("s"+i).value;
+    const m=document.getElementById("m"+i);
+    if(sel===d[1]){
+      m.textContent="richtig";
+      m.className="mark good";
+      correct++;
+    }else{
+      m.textContent="falsch";
+      m.className="mark bad";
+    }
+  });
+  document.getElementById("score").textContent =
+    `Richtig: ${correct} von ${data.length}`;
+}
+
+function resetAll(){
+  data.forEach((_,i)=>{
+    document.getElementById("s"+i).value="";
+    document.getElementById("m"+i).textContent="—";
+    document.getElementById("m"+i).className="";
+  });
+  document.getElementById("score").textContent="—";
+}
+
+let sol=false;
+function toggleSolutions(){
+  sol=!sol;
+  if(sol){
+    data.forEach((d,i)=>{
+      document.getElementById("m"+i).textContent=d[1];
+    });
+  }else resetAll();
+}
+
+document.getElementById("openTask").onclick=()=>{
+  startView.classList.remove("active");
+  taskView.classList.add("active");
+};
+
+homeBtn.onclick=()=>{
+  taskView.classList.remove("active");
+  startView.classList.add("active");
+};
+</script>
+
+</body>
+</html>
